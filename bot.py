@@ -25,12 +25,12 @@ class Handler(BaseHTTPRequestHandler):
         body = self.rfile.read(length)
         update = json.loads(body)
         
-        # Отправляем 200 OK сразу, чтобы Телеграм не ждал и не выдавал таймаут
+        # Отправляем 200 OK сразу, чтобы Телеграм не ждал
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b"OK")
 
-        # Всю логику делаем в фоновом потоке, чтобы не тормозить сервер
+        # Обрабатываем в фоновом потоке, чтобы не было таймаута
         threading.Thread(target=self.process_update, args=(update,)).start()
 
     def process_update(self, update):
