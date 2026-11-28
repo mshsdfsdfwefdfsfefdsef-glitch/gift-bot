@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Оффер</title>
+<style>
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0e1621; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 16px; box-sizing: border-box; }
+  .offer-card { background: linear-gradient(180deg, #6c5ce7 0%, #4b7bec 100%); border-radius: 16px; padding: 16px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 12px; }
+  .header { font-size: 15px; line-height: 1.4; margin-bottom: 16px; color: #f1f2f6; }
+  .gift-box { background: rgba(255, 255, 255, 0.15); border-left: 4px solid #fff; border-radius: 8px; padding: 12px; }
+  .gift-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #fff; }
+  .gift-desc { font-size: 16px; font-weight: 700; color: #fff; }
+  .actions { display: flex; gap: 8px; width: 100%; max-width: 400px; }
+  .btn { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; color: white; cursor: pointer; background: #2c2c2e; transition: background 0.1s; }
+  .btn:active { background: #3a3a3c; }
+</style>
+</head>
+<body>
+  <div class="offer-card">
+    <div class="header">
+      Предложение о покупке этого подарка за <span id="price">500</span> ⭐️<br><br>
+      Предложение действует ещё 1 час
+    </div>
+    <div class="gift-box">
+      <div class="gift-title">Telegram</div>
+      <div class="gift-desc" id="giftName">Lucky Locket #22890</div>
+    </div>
+  </div>
+  
+  <div class="actions">
+    <button class="btn" onclick="reject()">Отклонить</button>
+    <button class="btn" onclick="accept()">Принять</button>
+  </div>
+
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+
+  // Читаем параметры из ссылки (цену и название подарка)
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('price')) document.getElementById('price').innerText = urlParams.get('price');
+  if (urlParams.get('name')) document.getElementById('giftName').innerText = urlParams.get('name');
+
+  function reject() {
+    tg.showAlert("Вы отклонили предложение.");
+    tg.close();
+  }
+
+  function accept() {
+    window.location.href = 'https://t.me/okakokakokak20262026'; 
+  }
+</script>
+</body>
+</html>
