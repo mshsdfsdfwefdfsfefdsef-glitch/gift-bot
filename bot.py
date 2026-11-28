@@ -12,30 +12,34 @@ def send_message(chat_id, text, reply_markup=None):
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     payload = {"chat_id": chat_id, "text": text, "parse_mode": "Markdown"}
     if reply_markup:
-        payload["reply_markup"] = reply_markup
-    requests.post(url, json=payload)
+        payload["reply_markup"] = json.dumps(reply_markup) # ЖЕСТКАЯ СЕРИАЛИЗАЦИЯ
+    requests.post(url, data=payload) # data вместо json
 
 def answer_callback(callback_id, text):
     url = f"https://api.telegram.org/bot{TOKEN}/answerCallbackQuery"
-    requests.post(url, json={"callback_query_id": callback_id, "text": text})
+    payload = {"callback_query_id": callback_id, "text": text}
+    requests.post(url, data=payload)
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get('Content-Length', 0))
         body = self.rfile.read(length)
-        update = json.loads(body)
-        
-        # Отправляем 200 OK сразу, чтобы Телеграм не ждал
+        try:
+            update = json.loads(body)
+        except:
+            self.send_response(200)
+            self.end_headers()
+            return
+
+        # СРАЗУ отвечаем ОК
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b"OK")
 
-        # Обрабатываем в фоновом потоке, чтобы не было таймаута
         threading.Thread(target=self.process_update, args=(update,)).start()
 
     def process_update(self, update):
         try:
-            # 1. Инлайн-запрос (создание карточки)
             if "inline_query" in update:
                 query = update["inline_query"]["query"].strip().split(" ")
                 qid = update["inline_query"]["id"]
@@ -66,10 +70,9 @@ class Handler(BaseHTTPRequestHandler):
                     }
                 }
                 
-                requests.post(f"https://api.telegram.org/bot{TOKEN}/answerInlineQuery", 
-                              json={"inline_query_id": qid, "results": [result], "cache_time": 0})
+                url = f"https://api.telegram.org/bot{TOKEN}/answerInlineQuery"
+                requests.post(url, data={"inline_query_id": qid, "results": json.dumps([result]), "cache_time": 0})
             
-            # 2. Обработка кнопок
             if "callback_query" in update:
                 cb = update["callback_query"]
                 chat_id = cb["message"]["chat"]["id"]
